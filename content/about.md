@@ -34,6 +34,9 @@ __Software Developer in Test__
 
 ## Open Source
 
+__[labgrid-bouncer](https://github.com/Linutronix/labgrid-bouncer)__
+: SSH gatekeeper for labgrid exporter hosts, based on acquired places.
+
 __[labgrid-mcp](https://github.com/onurcelep/labgrid-mcp)__
 : MCP server for hardware-in-the-loop device control.
 
