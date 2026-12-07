@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Labgrid on Onur Celep</title><link>https://onurcelep.github.io/tags/labgrid/</link><description>Recent content in Labgrid on Onur Celep</description><generator>Hugo</generator><language>en-US</language><lastBuildDate>Mon, 07 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://onurcelep.github.io/tags/labgrid/index.xml" rel="self" type="application/rss+xml"/><item><title>Ending ssh sessions when a reservation ends</title><link>https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/</link><pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate><guid>https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/</guid><description>&lt;p&gt;In a shared hardware lab a reservation says whose turn it is on a board.
+&lt;a href="https://labgrid.org/" class="external-link" target="_blank" rel="noopener"&gt;labgrid&lt;/a&gt; calls this acquiring a place. I wanted ssh
+access to the host a board is wired to (labgrid&amp;rsquo;s exporter host) to follow
+the reservation: you get in while you hold the place, and you are out when
+you release it.&lt;/p&gt;
+&lt;p&gt;sshd has a hook for the first half. It has none for the second, and this
+post is about that half. The result is
+&lt;a href="https://github.com/Linutronix/labgrid-bouncer" class="external-link" target="_blank" rel="noopener"&gt;labgrid-bouncer&lt;/a&gt;, which I
+developed at Linutronix, but most of what follows needs only sshd and
+systemd.&lt;/p&gt;</description></item></channel></rss>
