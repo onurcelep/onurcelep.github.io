@@ -1,5 +1,5 @@
 +++
-title = "Ending ssh sessions when a reservation ends"
+title = "Ending ssh sessions when a labgrid reservation ends"
 date = 2026-12-07
 description = "sshd asks who may log in once, at login. This post covers how to end one person's ssh sessions on a shared account when their lab reservation ends, the alternatives considered, and two failures that no error reports."
 keywords = ["ssh session termination", "authorizedprincipalscommand", "shared account ssh", "loginctl kill-session", "pam ssh_auth_info_0", "opkssh", "labgrid", "labgrid-bouncer", "device lab access control"]
@@ -34,23 +34,84 @@ and start new sessions on it without a new login.
 So something on the host has to know which sessions belong to whom, and
 end them at the right time.
 
-{{< diagram >}}
-- title: Place released
-  kicker: labgrid coordinator
-  desc: A daemon on the host follows every change.
-- title: Daemon
-  kicker: exporter host
-  edge: holder changed
-  desc: Looks up the logins it recorded for that person.
-- title: sshd connection process
-  kicker: one per connection
-  edge: TERM
-  desc: Ends the shell, commands and forwards.
-- title: Session scope
-  kicker: systemd
-  edge: kill-session
-  desc: Ends what detached, such as <code>nohup</code> and <code>tmux</code>.
-{{< /diagram >}}
+## The approach
+
+The host's own sshd asks a check at login, and a daemon on the same host
+follows the labgrid coordinator and ends sessions. When a place is
+released:
+
+1. The coordinator reports the change to the daemon.
+2. The daemon looks up the logins it recorded for that person.
+3. It sends TERM to the sshd process of each of those connections. That
+   ends the shell, commands and forwards.
+4. It ends what detached, such as `nohup` and `tmux`, through the login's
+   systemd session scope.
+
+The next two sections cover steps 3 and 4.
+
+## Matching a login to its process
+
+On a shared account every session runs as the same unix user, so the user
+id says nothing. **The sshd process that serves the connection is the
+handle.** sshd starts one process per connection, it lives as long as the
+connection, and it runs the check as its child. The check reports its
+parent's process id. The daemon reads that process's start time and
+records both with the person's name.
+
+On release the daemon sends TERM to that process and its descendants. It
+compares the start time first, so a reused process id is never signalled.
+Ending the connection's process also closes its forwards and every
+session that shares the connection.
+
+sshd asks about a key before the client has proven it holds the key, so a
+login is recorded at that first call. The daemon may therefore signal a
+connection that never completed its login. It cannot admit one that way.
+
+## Processes that detach
+
+Ending the process tree misses what left the tree: `setsid`, `nohup`, a
+terminal multiplexer. Where systemd's login manager tracks logins, these
+stay in the login's session scope. So once the tree is gone, the daemon
+ends what is left in the scope with `loginctl kill-session`.
+
+**The scope has to be tied to the login as carefully as the process.**
+The daemon uses a scope only when logind names the recorded process as
+the session's leader, and it checks that again before every signal: some
+session ids are handed out again after logind restarts. The scope does
+not exist yet when sshd asks at login, so the daemon looks it up at least two
+seconds later.
+
+In the tests, leftovers from `setsid`, `nohup` and `tmux` were gone
+within a second of the release.
+
+## Two failures that no error reports
+
+`loginctl terminate-session` is documented to kill all processes of a
+session. On a session whose leader had already exited, which is the case
+here, it returned success and ended nothing. `kill-session` with a signal
+works.
+
+sshd has a token, `%C`, that hands the check the connection's addresses
+and ports. It would identify a connection directly. It was added in
+OpenSSH 9.4. Older versions accept it in the configuration and then fail
+every login, so I did not use it.
+
+**Neither failure shows up as an error.** A test has to start a real
+login and look at the processes afterwards.
+
+## Failing closed
+
+The daemon keeps its record of logins on disk, so a restart does not
+forget them. When enforcing, it admits a login only after the record is
+written. If that takes longer than a second or fails, the login is
+refused. A restarted daemon would never end a session it has no record
+of, and **an admitted session that nobody ends is the worse error**. A
+refused login can be tried again at once.
+
+When the coordinator is unreachable, new logins are refused at once. Open
+sessions are ended after a grace period, so a short outage does not throw
+everyone out. Administrators can be exempted by configuration, and the
+exemption keeps working while the coordinator is down.
 
 ## Scope
 
@@ -62,24 +123,59 @@ ordinary login on the host. The tool also believes what the labgrid
 coordinator says, and the coordinator does not check who talks to it.
 
 Version 0.1.0 is tested, but it has not run in a lab with real users over
-time. What follows comes from tests, not from operation.
+time. This post comes from tests, not from operation.
+
+## Test setup and what is not covered
+
+The tests ran real OpenSSH servers, versions 8.0, 8.2, 8.9, 9.2, 9.6,
+9.9 and 10.0, on five distributions, with several people on one shared
+account coming from one address, with certificates and with a plain key.
+Ending one person's sessions ended exactly those, including a session
+with only a forward and two sessions sharing one connection. The others
+kept running.
+
+Not covered:
+
+- processes started under the per-user service manager, for example with
+  `systemd-run --user`;
+- anything started on the board itself;
+- logins that sshd admits without asking, such as passwords and keys in
+  an account's `authorized_keys`.
+
+The [limits page](https://github.com/Linutronix/labgrid-bouncer/blob/main/docs/limits.md)
+has the full list, and the
+[design document](https://github.com/Linutronix/labgrid-bouncer/blob/main/docs/design.md)
+has the details behind each section here.
 
 ## Alternative approaches
 
 These are the other ways I know to get the same result, and why I did not
-take them. Each one says whether I ran it or only read about it.
+take them. Each one says whether I ran it or only read about it. Four
+have short answers. opkssh, the access platforms and PAM need more room
+and follow below.
 
-### Short-lived credentials only
+**Short-lived credentials only.** Certificates or keys that expire after
+some hours. Expiry follows the clock, not the reservation, and sshd does
+not end an open session when its certificate expires.
 
-Certificates or keys that expire after some hours. Expiry follows the
-clock, not the reservation, and sshd does not end an open session when
-its certificate expires.
+**A script that syncs the holder to a file.** This is the approach in my
+earlier post: a service writes the current holder to a file, and the
+program sshd asks reads it. It gates the login. It does not end sessions,
+and with polling it lags by the poll interval.
 
-### A script that syncs the holder to a file
+**A separate ssh endpoint that carries only forwards.** I built a
+prototype: an ssh endpoint of its own that carries forwards only and
+decides each one by place. It worked with stock labgrid, and a release
+cut exactly one forward. But nobody has a shell, and labgrid's drivers
+that run commands on the exporter host, such as USB and flashing tools,
+stop working.
 
-This is the approach in my earlier post: a service writes the current
-holder to a file, and the program sshd asks reads it. It gates the login.
-It does not end sessions, and with polling it lags by the poll interval.
+**A locked login that tells the user why.** A refused user sees only
+"Permission denied". I tested admitting such a login in a locked form
+that prints "acquire a place first", and dropped it. The message does not
+reach users of the labgrid client. The client's shared connection stays
+locked after the place is acquired. And every refused person appears in
+sshd's log as an accepted login.
 
 ### opkssh
 
@@ -148,111 +244,6 @@ tested 10.0p2 only.
 
 PAM also runs only at login and logout, so ending sessions needs a daemon
 either way.
-
-### A separate ssh endpoint that carries only forwards
-
-I built a prototype: an ssh endpoint of its own that carries forwards
-only and decides each one by place. It worked with stock labgrid, and a
-release cut exactly one forward. But nobody has a shell, and labgrid's
-drivers that run commands on the exporter host, such as USB and flashing
-tools, stop working.
-
-### A locked login that tells the user why
-
-A refused user sees only "Permission denied". I tested admitting such a
-login in a locked form that prints "acquire a place first", and dropped
-it. The message does not reach users of the labgrid client. The client's
-shared connection stays locked after the place is acquired. And every
-refused person appears in sshd's log as an accepted login.
-
-What remained: the host's own sshd asks a check at login, and a daemon on
-the same host follows the coordinator and ends sessions.
-
-## Matching a login to its process
-
-On a shared account every session runs as the same unix user, so the user
-id says nothing. **The sshd process that serves the connection is the
-handle.** sshd starts one process per connection, it lives as long as the
-connection, and it runs the check as its child. The check reports its
-parent's process id. The daemon reads that process's start time and
-records both with the person's name.
-
-On release the daemon sends TERM to that process and its descendants. It
-compares the start time first, so a reused process id is never signalled.
-Ending the connection's process also closes its forwards and every
-session that shares the connection.
-
-sshd asks about a key before the client has proven it holds the key, so a
-login is recorded at that first call. The daemon may therefore signal a
-connection that never completed its login. It cannot admit one that way.
-
-## Processes that detach
-
-Ending the process tree misses what left the tree: `setsid`, `nohup`, a
-terminal multiplexer. Where systemd's login manager tracks logins, these
-stay in the login's session scope. So once the tree is gone, the daemon
-ends what is left in the scope with `loginctl kill-session`.
-
-**The scope has to be tied to the login as carefully as the process.**
-The daemon uses a scope only when logind names the recorded process as
-the session's leader, and it checks that again before every signal: some
-session ids are handed out again after logind restarts. The scope does
-not exist yet when sshd asks at login, so the daemon looks it up at least two
-seconds later.
-
-In the tests, leftovers from `setsid`, `nohup` and `tmux` were gone
-within a second of the release.
-
-## Two failures that no error reports
-
-`loginctl terminate-session` is documented to kill all processes of a
-session. On a session whose leader had already exited, which is the case
-here, it returned success and ended nothing. `kill-session` with a signal
-works.
-
-sshd has a token, `%C`, that hands the check the connection's addresses
-and ports. It would identify a connection directly. It was added in
-OpenSSH 9.4. Older versions accept it in the configuration and then fail
-every login, so I did not use it.
-
-**Neither failure shows up as an error.** A test has to start a real
-login and look at the processes afterwards.
-
-## Failing closed
-
-The daemon keeps its record of logins on disk, so a restart does not
-forget them. When enforcing, it admits a login only after the record is
-written. If that takes longer than a second or fails, the login is
-refused. A restarted daemon would never end a session it has no record
-of, and **an admitted session that nobody ends is the worse error**. A
-refused login can be tried again at once.
-
-When the coordinator is unreachable, new logins are refused at once. Open
-sessions are ended after a grace period, so a short outage does not throw
-everyone out. Administrators can be exempted by configuration, and the
-exemption keeps working while the coordinator is down.
-
-## Test setup and what is not covered
-
-The tests ran real OpenSSH servers, versions 8.0, 8.2, 8.9, 9.2, 9.6,
-9.9 and 10.0, on five distributions, with several people on one shared
-account coming from one address, with certificates and with a plain key.
-Ending one person's sessions ended exactly those, including a session
-with only a forward and two sessions sharing one connection. The others
-kept running.
-
-Not covered:
-
-- processes started under the per-user service manager, for example with
-  `systemd-run --user`;
-- anything started on the board itself;
-- logins that sshd admits without asking, such as passwords and keys in
-  an account's `authorized_keys`.
-
-The [limits page](https://github.com/Linutronix/labgrid-bouncer/blob/main/docs/limits.md)
-has the full list, and the
-[design document](https://github.com/Linutronix/labgrid-bouncer/blob/main/docs/design.md)
-has the details behind each section here.
 
 ## Beyond labgrid
 
