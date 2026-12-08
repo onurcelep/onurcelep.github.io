@@ -1,6 +1,6 @@
-<!doctype html><html lang=en><head><title>Ending ssh sessions when a reservation ends · Onur Celep</title><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><meta name=author content="Onur Celep"><meta name=description content="sshd asks who may log in once, at login. This post covers how to end one person's ssh sessions on a shared account when their lab reservation ends, the alternatives considered, and two failures that no error reports."><meta name=keywords content="ssh session termination,authorizedprincipalscommand,shared account ssh,loginctl kill-session,pam ssh_auth_info_0,opkssh,labgrid,labgrid-bouncer,device lab access control"><meta name=twitter:card content="summary_large_image"><meta name=twitter:image content="https://onurcelep.github.io/images/social-preview.png"><meta name=twitter:title content="Ending ssh sessions when a reservation ends"><meta name=twitter:description content="sshd asks who may log in once, at login. This post covers how to end one person's ssh sessions on a shared account when their lab reservation ends, the alternatives considered, and two failures that no error reports."><meta property="og:url" content="https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/"><meta property="og:site_name" content="Onur Celep"><meta property="og:title" content="Ending ssh sessions when a reservation ends"><meta property="og:description" content="sshd asks who may log in once, at login. This post covers how to end one person's ssh sessions on a shared account when their lab reservation ends, the alternatives considered, and two failures that no error reports."><meta property="og:locale" content="en_US"><meta property="og:type" content="article"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-12-07T00:00:00+00:00"><meta property="article:modified_time" content="2026-12-07T00:00:00+00:00"><meta property="article:tag" content="Ssh"><meta property="article:tag" content="Security"><meta property="article:tag" content="Infrastructure"><meta property="article:tag" content="Systemd"><meta property="article:tag" content="Labgrid"><meta property="og:image" content="https://onurcelep.github.io/images/social-preview.png"><link rel=canonical href=https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/><link rel=preload href=/fonts/fa-brands-400.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/fonts/fa-regular-400.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/fonts/fa-solid-900.woff2 as=font type=font/woff2 crossorigin><link rel=stylesheet href=/css/coder.min.4b392a85107b91dbdabc528edf014a6ab1a30cd44cafcd5325c8efe796794fca.css integrity="sha256-SzkqhRB7kdvavFKO3wFKarGjDNRMr81TJcjv55Z5T8o=" crossorigin=anonymous media=screen><link rel=stylesheet href=/css/coder-dark.min.ad48f476275974885bdc03d5251e3cdbe1678c54a63ff772376b0ed2adc468dd.css integrity="sha256-rUj0didZdIhb3APVJR482+FnjFSmP/dyN2sO0q3EaN0=" crossorigin=anonymous media=screen><link rel=stylesheet href=/css/test.min.1c0c29f963a7f38b514b0a107c8de5e09a1c296cf36d9b06c926f2b11da0a519.css integrity="sha256-HAwp+WOn84tRSwoQfI3l4JocKWzzbZsGySbysR2gpRk=" crossorigin=anonymous media=screen><link rel=icon type=image/svg+xml href=/favicon.svg sizes=any><link rel=icon type=image/png href=/images/favicon-32x32.png sizes=32x32><link rel=icon type=image/png href=/images/favicon-16x16.png sizes=16x16><link rel=apple-touch-icon href=/images/apple-touch-icon.png><link rel=apple-touch-icon sizes=180x180 href=/images/apple-touch-icon.png><link rel=manifest href=/site.webmanifest><link rel=mask-icon href=/images/safari-pinned-tab.svg color=#5bbad5><meta name=google-site-verification content="wWOX-rw7PzNRkxfrWuu3JGuuCruPCcDUSM1nVGK55hY"><link rel=alternate type=application/rss+xml href=/posts/index.xml title="Posts on Onur Celep"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ending ssh sessions when a reservation ends"><meta name=twitter:image:alt content="Ending ssh sessions when a reservation ends"><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"\"https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/\""},"headline":"\"Ending ssh sessions when a reservation ends\"","description":"\"sshd asks who may log in once, at login. This post covers how to end one person's ssh sessions on a shared account when their lab reservation ends, the alternatives considered, and two failures that no error reports.\"","image":"\"https://onurcelep.github.io/images/social-preview.png\"","datePublished":"\"2026-12-07T00:00:00Z\"","dateModified":"\"2026-12-07T00:00:00Z\"","author":{"@type":"Person","name":"\"Onur Celep\"","url":"\"https://onurcelep.github.io/\""},"publisher":{"@type":"Person","name":"\"Onur Celep\""}}</script></head><body class="preload-transitions colorscheme-auto"><div class=float-container><a id=dark-mode-toggle class=colorscheme-toggle><i class="fa-solid fa-adjust fa-fw" aria-hidden=true></i></a></div><main class=wrapper><nav class=navigation><section class=container><a class=navigation-title href=https://onurcelep.github.io/>Onur Celep
+<!doctype html><html lang=en><head><title>Ending ssh sessions when a labgrid reservation ends · Onur Celep</title><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><meta name=author content="Onur Celep"><meta name=description content="sshd asks who may log in once, at login. This post covers how to end one person's ssh sessions on a shared account when their lab reservation ends, the alternatives considered, and two failures that no error reports."><meta name=keywords content="ssh session termination,authorizedprincipalscommand,shared account ssh,loginctl kill-session,pam ssh_auth_info_0,opkssh,labgrid,labgrid-bouncer,device lab access control"><meta name=twitter:card content="summary_large_image"><meta name=twitter:image content="https://onurcelep.github.io/images/social-preview.png"><meta name=twitter:title content="Ending ssh sessions when a labgrid reservation ends"><meta name=twitter:description content="sshd asks who may log in once, at login. This post covers how to end one person's ssh sessions on a shared account when their lab reservation ends, the alternatives considered, and two failures that no error reports."><meta property="og:url" content="https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/"><meta property="og:site_name" content="Onur Celep"><meta property="og:title" content="Ending ssh sessions when a labgrid reservation ends"><meta property="og:description" content="sshd asks who may log in once, at login. This post covers how to end one person's ssh sessions on a shared account when their lab reservation ends, the alternatives considered, and two failures that no error reports."><meta property="og:locale" content="en_US"><meta property="og:type" content="article"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-12-07T00:00:00+00:00"><meta property="article:modified_time" content="2026-12-07T00:00:00+00:00"><meta property="article:tag" content="Ssh"><meta property="article:tag" content="Security"><meta property="article:tag" content="Infrastructure"><meta property="article:tag" content="Systemd"><meta property="article:tag" content="Labgrid"><meta property="og:image" content="https://onurcelep.github.io/images/social-preview.png"><link rel=canonical href=https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/><link rel=preload href=/fonts/fa-brands-400.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/fonts/fa-regular-400.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/fonts/fa-solid-900.woff2 as=font type=font/woff2 crossorigin><link rel=stylesheet href=/css/coder.min.4b392a85107b91dbdabc528edf014a6ab1a30cd44cafcd5325c8efe796794fca.css integrity="sha256-SzkqhRB7kdvavFKO3wFKarGjDNRMr81TJcjv55Z5T8o=" crossorigin=anonymous media=screen><link rel=stylesheet href=/css/coder-dark.min.ad48f476275974885bdc03d5251e3cdbe1678c54a63ff772376b0ed2adc468dd.css integrity="sha256-rUj0didZdIhb3APVJR482+FnjFSmP/dyN2sO0q3EaN0=" crossorigin=anonymous media=screen><link rel=stylesheet href=/css/test.min.27485bef60cec300cb3ba976ea366c8d82764ee4971ad599ea1d8294a2e8e188.css integrity="sha256-J0hb72DOwwDLO6l26jZsjYJ2TuSXGtWZ6h2ClKLo4Yg=" crossorigin=anonymous media=screen><link rel=icon type=image/svg+xml href=/favicon.svg sizes=any><link rel=icon type=image/png href=/images/favicon-32x32.png sizes=32x32><link rel=icon type=image/png href=/images/favicon-16x16.png sizes=16x16><link rel=apple-touch-icon href=/images/apple-touch-icon.png><link rel=apple-touch-icon sizes=180x180 href=/images/apple-touch-icon.png><link rel=manifest href=/site.webmanifest><link rel=mask-icon href=/images/safari-pinned-tab.svg color=#5bbad5><meta name=google-site-verification content="wWOX-rw7PzNRkxfrWuu3JGuuCruPCcDUSM1nVGK55hY"><link rel=alternate type=application/rss+xml href=/posts/index.xml title="Posts on Onur Celep"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ending ssh sessions when a labgrid reservation ends"><meta name=twitter:image:alt content="Ending ssh sessions when a labgrid reservation ends"><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"\"https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/\""},"headline":"\"Ending ssh sessions when a labgrid reservation ends\"","description":"\"sshd asks who may log in once, at login. This post covers how to end one person's ssh sessions on a shared account when their lab reservation ends, the alternatives considered, and two failures that no error reports.\"","image":"\"https://onurcelep.github.io/images/social-preview.png\"","datePublished":"\"2026-12-07T00:00:00Z\"","dateModified":"\"2026-12-07T00:00:00Z\"","author":{"@type":"Person","name":"\"Onur Celep\"","url":"\"https://onurcelep.github.io/\""},"publisher":{"@type":"Person","name":"\"Onur Celep\""}}</script></head><body class="preload-transitions colorscheme-auto"><div class=float-container><a id=dark-mode-toggle class=colorscheme-toggle><i class="fa-solid fa-adjust fa-fw" aria-hidden=true></i></a></div><main class=wrapper><nav class=navigation><section class=container><a class=navigation-title href=https://onurcelep.github.io/>Onur Celep
 </a><input type=checkbox id=menu-toggle>
-<label class="menu-button float-right" for=menu-toggle><i class="fa-solid fa-bars fa-fw" aria-hidden=true></i></label><ul class=navigation-list><li class=navigation-item><a class=navigation-link href=/about/>About</a></li><li class=navigation-item><a class=navigation-link href=/posts/>Blog</a></li><li class=navigation-item><a class=navigation-link href=/contact/>Contact</a></li></ul></section></nav><div class=content><section class="container post"><article><header><div class=post-title><h1 class=title><a class=title-link href=https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/>Ending ssh sessions when a reservation ends</a></h1></div><div class=post-meta><div class=date><span class=posted-on><i class="fa-solid fa-calendar" aria-hidden=true></i>
+<label class="menu-button float-right" for=menu-toggle><i class="fa-solid fa-bars fa-fw" aria-hidden=true></i></label><ul class=navigation-list><li class=navigation-item><a class=navigation-link href=/about/>About</a></li><li class=navigation-item><a class=navigation-link href=/posts/>Blog</a></li><li class=navigation-item><a class=navigation-link href=/contact/>Contact</a></li></ul></section></nav><div class=content><section class="container post"><article><header><div class=post-title><h1 class=title><a class=title-link href=https://onurcelep.github.io/posts/ending-ssh-sessions-when-a-reservation-ends/>Ending ssh sessions when a labgrid reservation ends</a></h1></div><div class=post-meta><div class=date><span class=posted-on><i class="fa-solid fa-calendar" aria-hidden=true></i>
 <time datetime=2026-12-07T00:00:00Z>December 7, 2026
 </time></span><span class=reading-time><i class="fa-solid fa-clock" aria-hidden=true></i>
 9-minute read</span></div><div class=tags><i class="fa-solid fa-tag" aria-hidden=true></i>
@@ -29,30 +29,93 @@ uses that hook to admit only the holder of a reservation.</p><p><strong>The ques
 nothing checks again. A session stays open after the reservation is gone.
 With ssh connection sharing, a client can also keep one connection open
 and start new sessions on it without a new login.</p><p>So something on the host has to know which sessions belong to whom, and
-end them at the right time.</p><div class=dg><article class=dg-node><span class=dg-marker>1</span><h4 class=dg-title>Place released</h4><p class=dg-kicker>labgrid coordinator</p><p class=dg-desc>A daemon on the host follows every change.</p></article><div class=dg-edge><span class=dg-edge-label>holder changed</span>
-<span class=dg-edge-line></span>
-<span class=dg-edge-tip></span></div><article class=dg-node><span class=dg-marker>2</span><h4 class=dg-title>Daemon</h4><p class=dg-kicker>exporter host</p><p class=dg-desc>Looks up the logins it recorded for that person.</p></article><div class=dg-edge><span class=dg-edge-label>TERM</span>
-<span class=dg-edge-line></span>
-<span class=dg-edge-tip></span></div><article class=dg-node><span class=dg-marker>3</span><h4 class=dg-title>sshd connection process</h4><p class=dg-kicker>one per connection</p><p class=dg-desc>Ends the shell, commands and forwards.</p></article><div class=dg-edge><span class=dg-edge-label>kill-session</span>
-<span class=dg-edge-line></span>
-<span class=dg-edge-tip></span></div><article class=dg-node><span class=dg-marker>4</span><h4 class=dg-title>Session scope</h4><p class=dg-kicker>systemd</p><p class=dg-desc>Ends what detached, such as <code>nohup</code> and <code>tmux</code>.</p></article></div><h2 id=scope>Scope
+end them at the right time.</p><h2 id=the-approach>The approach
+<a class=heading-link href=#the-approach><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>The host&rsquo;s own sshd asks a check at login, and a daemon on the same host
+follows the labgrid coordinator and ends sessions. When a place is
+released:</p><ol><li>The coordinator reports the change to the daemon.</li><li>The daemon looks up the logins it recorded for that person.</li><li>It sends TERM to the sshd process of each of those connections. That
+ends the shell, commands and forwards.</li><li>It ends what detached, such as <code>nohup</code> and <code>tmux</code>, through the login&rsquo;s
+systemd session scope.</li></ol><p>The next two sections cover steps 3 and 4.</p><h2 id=matching-a-login-to-its-process>Matching a login to its process
+<a class=heading-link href=#matching-a-login-to-its-process><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>On a shared account every session runs as the same unix user, so the user
+id says nothing. <strong>The sshd process that serves the connection is the
+handle.</strong> sshd starts one process per connection, it lives as long as the
+connection, and it runs the check as its child. The check reports its
+parent&rsquo;s process id. The daemon reads that process&rsquo;s start time and
+records both with the person&rsquo;s name.</p><p>On release the daemon sends TERM to that process and its descendants. It
+compares the start time first, so a reused process id is never signalled.
+Ending the connection&rsquo;s process also closes its forwards and every
+session that shares the connection.</p><p>sshd asks about a key before the client has proven it holds the key, so a
+login is recorded at that first call. The daemon may therefore signal a
+connection that never completed its login. It cannot admit one that way.</p><h2 id=processes-that-detach>Processes that detach
+<a class=heading-link href=#processes-that-detach><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>Ending the process tree misses what left the tree: <code>setsid</code>, <code>nohup</code>, a
+terminal multiplexer. Where systemd&rsquo;s login manager tracks logins, these
+stay in the login&rsquo;s session scope. So once the tree is gone, the daemon
+ends what is left in the scope with <code>loginctl kill-session</code>.</p><p><strong>The scope has to be tied to the login as carefully as the process.</strong>
+The daemon uses a scope only when logind names the recorded process as
+the session&rsquo;s leader, and it checks that again before every signal: some
+session ids are handed out again after logind restarts. The scope does
+not exist yet when sshd asks at login, so the daemon looks it up at least two
+seconds later.</p><p>In the tests, leftovers from <code>setsid</code>, <code>nohup</code> and <code>tmux</code> were gone
+within a second of the release.</p><h2 id=two-failures-that-no-error-reports>Two failures that no error reports
+<a class=heading-link href=#two-failures-that-no-error-reports><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p><code>loginctl terminate-session</code> is documented to kill all processes of a
+session. On a session whose leader had already exited, which is the case
+here, it returned success and ended nothing. <code>kill-session</code> with a signal
+works.</p><p>sshd has a token, <code>%C</code>, that hands the check the connection&rsquo;s addresses
+and ports. It would identify a connection directly. It was added in
+OpenSSH 9.4. Older versions accept it in the configuration and then fail
+every login, so I did not use it.</p><p><strong>Neither failure shows up as an error.</strong> A test has to start a real
+login and look at the processes afterwards.</p><h2 id=failing-closed>Failing closed
+<a class=heading-link href=#failing-closed><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>The daemon keeps its record of logins on disk, so a restart does not
+forget them. When enforcing, it admits a login only after the record is
+written. If that takes longer than a second or fails, the login is
+refused. A restarted daemon would never end a session it has no record
+of, and <strong>an admitted session that nobody ends is the worse error</strong>. A
+refused login can be tried again at once.</p><p>When the coordinator is unreachable, new logins are refused at once. Open
+sessions are ended after a grace period, so a short outage does not throw
+everyone out. Administrators can be exempted by configuration, and the
+exemption keeps working while the coordinator is down.</p><h2 id=scope>Scope
 <a class=heading-link href=#scope><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
 <span class=sr-only>Link to heading</span></a></h2><p>The bouncer makes the reservation binding among colleagues, and it leaves
 a record of who was admitted, who was refused and whose session was ended.</p><p><strong>It does not stop a determined insider.</strong> An admitted login is an
 ordinary login on the host. The tool also believes what the labgrid
 coordinator says, and the coordinator does not check who talks to it.</p><p>Version 0.1.0 is tested, but it has not run in a lab with real users over
-time. What follows comes from tests, not from operation.</p><h2 id=alternative-approaches>Alternative approaches
+time. This post comes from tests, not from operation.</p><h2 id=test-setup-and-what-is-not-covered>Test setup and what is not covered
+<a class=heading-link href=#test-setup-and-what-is-not-covered><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>The tests ran real OpenSSH servers, versions 8.0, 8.2, 8.9, 9.2, 9.6,
+9.9 and 10.0, on five distributions, with several people on one shared
+account coming from one address, with certificates and with a plain key.
+Ending one person&rsquo;s sessions ended exactly those, including a session
+with only a forward and two sessions sharing one connection. The others
+kept running.</p><p>Not covered:</p><ul><li>processes started under the per-user service manager, for example with
+<code>systemd-run --user</code>;</li><li>anything started on the board itself;</li><li>logins that sshd admits without asking, such as passwords and keys in
+an account&rsquo;s <code>authorized_keys</code>.</li></ul><p>The <a href=https://github.com/Linutronix/labgrid-bouncer/blob/main/docs/limits.md class=external-link target=_blank rel=noopener>limits page</a>
+has the full list, and the
+<a href=https://github.com/Linutronix/labgrid-bouncer/blob/main/docs/design.md class=external-link target=_blank rel=noopener>design document</a>
+has the details behind each section here.</p><h2 id=alternative-approaches>Alternative approaches
 <a class=heading-link href=#alternative-approaches><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
 <span class=sr-only>Link to heading</span></a></h2><p>These are the other ways I know to get the same result, and why I did not
-take them. Each one says whether I ran it or only read about it.</p><h3 id=short-lived-credentials-only>Short-lived credentials only
-<a class=heading-link href=#short-lived-credentials-only><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h3><p>Certificates or keys that expire after some hours. Expiry follows the
-clock, not the reservation, and sshd does not end an open session when
-its certificate expires.</p><h3 id=a-script-that-syncs-the-holder-to-a-file>A script that syncs the holder to a file
-<a class=heading-link href=#a-script-that-syncs-the-holder-to-a-file><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h3><p>This is the approach in my earlier post: a service writes the current
-holder to a file, and the program sshd asks reads it. It gates the login.
-It does not end sessions, and with polling it lags by the poll interval.</p><h3 id=opkssh>opkssh
+take them. Each one says whether I ran it or only read about it. Four
+have short answers. opkssh, the access platforms and PAM need more room
+and follow below.</p><p><strong>Short-lived credentials only.</strong> Certificates or keys that expire after
+some hours. Expiry follows the clock, not the reservation, and sshd does
+not end an open session when its certificate expires.</p><p><strong>A script that syncs the holder to a file.</strong> This is the approach in my
+earlier post: a service writes the current holder to a file, and the
+program sshd asks reads it. It gates the login. It does not end sessions,
+and with polling it lags by the poll interval.</p><p><strong>A separate ssh endpoint that carries only forwards.</strong> I built a
+prototype: an ssh endpoint of its own that carries forwards only and
+decides each one by place. It worked with stock labgrid, and a release
+cut exactly one forward. But nobody has a shell, and labgrid&rsquo;s drivers
+that run commands on the exporter host, such as USB and flashing tools,
+stop working.</p><p><strong>A locked login that tells the user why.</strong> A refused user sees only
+&ldquo;Permission denied&rdquo;. I tested admitting such a login in a locked form
+that prints &ldquo;acquire a place first&rdquo;, and dropped it. The message does not
+reach users of the labgrid client. The client&rsquo;s shared connection stays
+locked after the place is acquired. And every refused person appears in
+sshd&rsquo;s log as an accepted login.</p><h3 id=opkssh>opkssh
 <a class=heading-link href=#opkssh><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
 <span class=sr-only>Link to heading</span></a></h3><p><a href=https://github.com/openpubkey/opkssh class=external-link target=_blank rel=noopener>opkssh</a> gives single sign-on for
 ssh without a certificate authority to run. It answers who you are. Its
@@ -101,74 +164,7 @@ stage sees the certificate, but by then sshd has accepted the login. The
 principals command gets the certificate&rsquo;s key id and serial as arguments
 at the point of decision. The OpenSSH 8.0 source has the same order; I
 tested 10.0p2 only.</p><p>PAM also runs only at login and logout, so ending sessions needs a daemon
-either way.</p><h3 id=a-separate-ssh-endpoint-that-carries-only-forwards>A separate ssh endpoint that carries only forwards
-<a class=heading-link href=#a-separate-ssh-endpoint-that-carries-only-forwards><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h3><p>I built a prototype: an ssh endpoint of its own that carries forwards
-only and decides each one by place. It worked with stock labgrid, and a
-release cut exactly one forward. But nobody has a shell, and labgrid&rsquo;s
-drivers that run commands on the exporter host, such as USB and flashing
-tools, stop working.</p><h3 id=a-locked-login-that-tells-the-user-why>A locked login that tells the user why
-<a class=heading-link href=#a-locked-login-that-tells-the-user-why><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h3><p>A refused user sees only &ldquo;Permission denied&rdquo;. I tested admitting such a
-login in a locked form that prints &ldquo;acquire a place first&rdquo;, and dropped
-it. The message does not reach users of the labgrid client. The client&rsquo;s
-shared connection stays locked after the place is acquired. And every
-refused person appears in sshd&rsquo;s log as an accepted login.</p><p>What remained: the host&rsquo;s own sshd asks a check at login, and a daemon on
-the same host follows the coordinator and ends sessions.</p><h2 id=matching-a-login-to-its-process>Matching a login to its process
-<a class=heading-link href=#matching-a-login-to-its-process><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h2><p>On a shared account every session runs as the same unix user, so the user
-id says nothing. <strong>The sshd process that serves the connection is the
-handle.</strong> sshd starts one process per connection, it lives as long as the
-connection, and it runs the check as its child. The check reports its
-parent&rsquo;s process id. The daemon reads that process&rsquo;s start time and
-records both with the person&rsquo;s name.</p><p>On release the daemon sends TERM to that process and its descendants. It
-compares the start time first, so a reused process id is never signalled.
-Ending the connection&rsquo;s process also closes its forwards and every
-session that shares the connection.</p><p>sshd asks about a key before the client has proven it holds the key, so a
-login is recorded at that first call. The daemon may therefore signal a
-connection that never completed its login. It cannot admit one that way.</p><h2 id=processes-that-detach>Processes that detach
-<a class=heading-link href=#processes-that-detach><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h2><p>Ending the process tree misses what left the tree: <code>setsid</code>, <code>nohup</code>, a
-terminal multiplexer. Where systemd&rsquo;s login manager tracks logins, these
-stay in the login&rsquo;s session scope. So once the tree is gone, the daemon
-ends what is left in the scope with <code>loginctl kill-session</code>.</p><p><strong>The scope has to be tied to the login as carefully as the process.</strong>
-The daemon uses a scope only when logind names the recorded process as
-the session&rsquo;s leader, and it checks that again before every signal: some
-session ids are handed out again after logind restarts. The scope does
-not exist yet when sshd asks at login, so the daemon looks it up at least two
-seconds later.</p><p>In the tests, leftovers from <code>setsid</code>, <code>nohup</code> and <code>tmux</code> were gone
-within a second of the release.</p><h2 id=two-failures-that-no-error-reports>Two failures that no error reports
-<a class=heading-link href=#two-failures-that-no-error-reports><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h2><p><code>loginctl terminate-session</code> is documented to kill all processes of a
-session. On a session whose leader had already exited, which is the case
-here, it returned success and ended nothing. <code>kill-session</code> with a signal
-works.</p><p>sshd has a token, <code>%C</code>, that hands the check the connection&rsquo;s addresses
-and ports. It would identify a connection directly. It was added in
-OpenSSH 9.4. Older versions accept it in the configuration and then fail
-every login, so I did not use it.</p><p><strong>Neither failure shows up as an error.</strong> A test has to start a real
-login and look at the processes afterwards.</p><h2 id=failing-closed>Failing closed
-<a class=heading-link href=#failing-closed><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h2><p>The daemon keeps its record of logins on disk, so a restart does not
-forget them. When enforcing, it admits a login only after the record is
-written. If that takes longer than a second or fails, the login is
-refused. A restarted daemon would never end a session it has no record
-of, and <strong>an admitted session that nobody ends is the worse error</strong>. A
-refused login can be tried again at once.</p><p>When the coordinator is unreachable, new logins are refused at once. Open
-sessions are ended after a grace period, so a short outage does not throw
-everyone out. Administrators can be exempted by configuration, and the
-exemption keeps working while the coordinator is down.</p><h2 id=test-setup-and-what-is-not-covered>Test setup and what is not covered
-<a class=heading-link href=#test-setup-and-what-is-not-covered><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h2><p>The tests ran real OpenSSH servers, versions 8.0, 8.2, 8.9, 9.2, 9.6,
-9.9 and 10.0, on five distributions, with several people on one shared
-account coming from one address, with certificates and with a plain key.
-Ending one person&rsquo;s sessions ended exactly those, including a session
-with only a forward and two sessions sharing one connection. The others
-kept running.</p><p>Not covered:</p><ul><li>processes started under the per-user service manager, for example with
-<code>systemd-run --user</code>;</li><li>anything started on the board itself;</li><li>logins that sshd admits without asking, such as passwords and keys in
-an account&rsquo;s <code>authorized_keys</code>.</li></ul><p>The <a href=https://github.com/Linutronix/labgrid-bouncer/blob/main/docs/limits.md class=external-link target=_blank rel=noopener>limits page</a>
-has the full list, and the
-<a href=https://github.com/Linutronix/labgrid-bouncer/blob/main/docs/design.md class=external-link target=_blank rel=noopener>design document</a>
-has the details behind each section here.</p><h2 id=beyond-labgrid>Beyond labgrid
+either way.</p><h2 id=beyond-labgrid>Beyond labgrid
 <a class=heading-link href=#beyond-labgrid><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
 <span class=sr-only>Link to heading</span></a></h2><p>One part of this knows labgrid: the one that reads who holds which place.
 Matching a login to its process, ending the session scope and the rules
