@@ -38,4 +38,6 @@ small custom layer, all in `assets/css/test.css` + `layouts/home.html`:
 - Blog diagrams: `{{< diagram >}}` shortcode (`layouts/shortcodes/diagram.html`)
   styled by `assets/css/test.css` (theme-aware via the theme's `colorscheme`
   mechanism), loaded through `customCSS` in config.toml.
+- Body text: left-aligned without automatic hyphenation (overrides the
+  theme's justified paragraphs), in `assets/css/test.css`.
 - Favicon: `static/favicon.svg`, wired via the theme's `faviconSVG` param.

@@ -266,3 +266,10 @@ dl dd{ line-height:1.5; margin:.2rem 0 0; opacity:.82; }
 /* Terms that start with an icon (services) keep the description indented
    to the title text; plain terms (about) get it flush left under the term. */
 dl dt:has(svg) + dd{ margin-left:3.9rem; }
+
+/* =========================================================================
+   Body text: left-aligned, no automatic hyphenation. The theme justifies
+   paragraphs, which at this column width gives uneven word gaps and
+   breaks words mid-line-end.
+   ========================================================================= */
+.content article p{ text-align:left; -webkit-hyphens:manual; hyphens:manual; }
