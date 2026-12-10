@@ -12,7 +12,6 @@ I am a staff-level software engineer based in Berlin. Since 2013 I have built de
 
 My focus is the tooling that lets engineering organizations ship reliably: build and test pipelines, hardware-in-the-loop labs, and agent tooling that fits safely alongside them.
 
-
 ## Experience
 
 __Software Engineer__
