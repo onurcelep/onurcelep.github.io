@@ -54,4 +54,6 @@ __[picokvm-client](https://github.com/onurcelep/picokvm-client)__
 
 **CI/CD & Testing:** Jenkins, GitLab CI, GitHub Actions, Robot Framework, Labgrid
 
+**Agent Tooling:** Claude Code, MCP, coding agents in GitHub Actions
+
 **Observability:** Prometheus, Grafana, Loki
