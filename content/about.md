@@ -12,7 +12,7 @@ I am a staff-level software engineer based in Berlin. Since 2013 I have built de
 
 My focus is the tooling that lets engineering organizations ship reliably: build and test pipelines, hardware-in-the-loop labs, and agent tooling that fits safely alongside them.
 
-On the agent side I work on what makes coding agents dependable inside an engineering organization. I built an [MCP server](https://github.com/onurcelep/labgrid-mcp) that lets agents drive lab hardware under labgrid's reservations, and a [shared setup](/posts/how-i-work-with-ai-agents/) that gives local, cloud, and CI agents the same committed rules and memory across repositories. I [test those rules](/posts/ai-skill-evals/) the way I test code, and I write up the failures too, such as a [CI reviewer that reported success while doing no work](/posts/ai-agents-in-ci-silent-failures/).
+I hold coding agents to the same standard as any other part of the pipeline: their rules are versioned, their behavior is tested, and a failure has to be visible. The [blog](/posts/) shows how that works in practice.
 
 ## Experience
 
