@@ -17,7 +17,7 @@ __{{< svg "fas fa-flask-vial" >}}&emsp;Test Automation & Hardware-in-the-Loop__
 : Test strategy, frameworks, device labs, and embedded test environments.
 
 __{{< svg "fas fa-robot" >}}&emsp;Agent Tooling & MCP Integrations__
-: Coding agents connected safely to developer workflows and test hardware.
+: Coding agents in CI, MCP servers for test hardware, and evals for agent rules.
 
 __{{< svg "fas fa-server" >}}&emsp;Infrastructure as Code__
 : Reproducible, version-controlled infrastructure and environments.
