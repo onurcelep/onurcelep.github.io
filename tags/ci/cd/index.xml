@@ -33,8 +33,8 @@
 &lt;dd&gt;SSH gatekeeper for labgrid exporter hosts, based on acquired places.&lt;/dd&gt;
 &lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/labgrid-mcp" class="external-link" target="_blank" rel="noopener"&gt;labgrid-mcp&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
 &lt;dd&gt;MCP server for hardware-in-the-loop device control.&lt;/dd&gt;
-&lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/ai-factory" class="external-link" target="_blank" rel="noopener"&gt;ai-factory&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
-&lt;dd&gt;Agent-ready repository setup for Claude Code.&lt;/dd&gt;
+&lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/plasmid" class="external-link" target="_blank" rel="noopener"&gt;plasmid&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
+&lt;dd&gt;Set up AI coding agents once, for all your repositories.&lt;/dd&gt;
 &lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/picokvm-client" class="external-link" target="_blank" rel="noopener"&gt;picokvm-client&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
 &lt;dd&gt;Python client for the Luckfox PicoKVM.&lt;/dd&gt;
 &lt;/dl&gt;
