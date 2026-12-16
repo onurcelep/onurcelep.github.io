@@ -34,17 +34,7 @@ __Software Developer in Test__
 
 ## Open Source
 
-__[labgrid-bouncer](https://github.com/Linutronix/labgrid-bouncer)__
-: SSH gatekeeper for labgrid exporter hosts, based on acquired places.
-
-__[labgrid-mcp](https://github.com/onurcelep/labgrid-mcp)__
-: MCP server for hardware-in-the-loop device control.
-
-__[plasmid](https://github.com/onurcelep/plasmid)__
-: Set up AI coding agents once, for all your repositories.
-
-__[picokvm-client](https://github.com/onurcelep/picokvm-client)__
-: Python client for the Luckfox PicoKVM.
+My open source work is on [GitHub](https://github.com/onurcelep).
 
 ## Tools
 
