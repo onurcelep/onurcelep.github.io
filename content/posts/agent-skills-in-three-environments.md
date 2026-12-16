@@ -97,7 +97,7 @@ Now the one reference in the caller decides both the job and the skills.
 
 ## What surprised me
 
-None of the problems above produced an error. Two more belong on that
+None of the problems above produced an error. One more belongs on that
 list.
 
 The action refuses to run when the workflow file on a branch differs from
@@ -106,22 +106,10 @@ request should not be able to rewrite the job that reviews it. But the
 check on that pull request is green, and no review was written. The
 workflow posts a comment when this happens, so I see it.
 
-The other is the local install. Cloud sessions and CI install the plugin
-fresh each time, so they always run the current skills. A local install
-stays at the version it was installed at until someone updates it, and
-nothing says that it is behind.
-
 What helped in every case was to look at what had been loaded and not at
 whether the run passed. The workflow prints the repository and commit it
 installed from. The hook keeps its log.
 
-## What I have not tested
-
-All of this runs in four of my own repositories under one account. I have
-not tried a cloud environment that cannot reach GitHub, a second person
-triggering the jobs, or a repository that stays on a pinned version for
-months. It is Claude Code and GitHub only.
-
-The local install is still updated by hand. I do not have a way to do
-that from a repository that I would be comfortable running on someone
-else's machine.
+This is how it works with Claude Code and GitHub today, in my own
+repositories. The local install is the one place that still needs a
+manual update.
