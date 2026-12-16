@@ -14,7 +14,7 @@ committed memory, and hand everything to me as a pull request that I
 merge. This post is a tour of that setup: what each piece is for, what
 actually changed in how I work, and why keeping it consistent across
 repositories eventually forced me to build a small platform for it
-([plasmid](https://github.com/onurcelep/plasmid), formerly ai-factory).
+([plasmid](https://github.com/onurcelep/plasmid)).
 
 The reliability chapter, the day this pipeline failed silently and what
 that taught me, is its own post:
