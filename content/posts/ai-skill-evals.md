@@ -21,7 +21,7 @@ markdown file of instructions placed into that context: "how releases
 work here", "which model handles which task", "what to do in an
 incident". I call skills rules, because that is what they are: written
 policy the agent is expected to follow. My rules are versioned in a
-[template repo](https://github.com/onurcelep/ai-factory) and shared
+[template repo](https://github.com/onurcelep/plasmid) and shared
 across my repositories ([setup tour]({{< relref
 "how-i-work-with-ai-agents" >}}), [postmortem]({{< relref
 "ai-agents-in-ci-silent-failures" >}})).
@@ -221,6 +221,6 @@ minutes of eval spend **found a rule violation my review had blessed
 twice**.
 
 Everything ships in
-[ai-factory](https://github.com/onurcelep/ai-factory), where every
+[plasmid](https://github.com/onurcelep/plasmid) (formerly ai-factory), where every
 skill now carries its test the way code carries its tests. Because
 that's what skills are.
