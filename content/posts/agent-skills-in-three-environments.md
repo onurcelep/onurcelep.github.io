@@ -106,9 +106,10 @@ request should not be able to rewrite the job that reviews it. But the
 check on that pull request is green, and no review was written. The
 workflow posts a comment when this happens, so I see it.
 
-And my own machine was the one that was out of date. Cloud sessions and
-CI install the plugin fresh each time. The local install is updated by
-hand, and when I looked it was three versions behind.
+The other is the local install. Cloud sessions and CI install the plugin
+fresh each time, so they always run the current skills. A local install
+stays at the version it was installed at until someone updates it, and
+nothing says that it is behind.
 
 What helped in every case was to look at what had been loaded and not at
 whether the run passed. The workflow prints the repository and commit it
