@@ -221,6 +221,6 @@ minutes of eval spend **found a rule violation my review had blessed
 twice**.
 
 Everything ships in
-[plasmid](https://github.com/onurcelep/plasmid) (formerly ai-factory), where every
+[plasmid](https://github.com/onurcelep/plasmid) where every
 skill now carries its test the way code carries its tests. Because
 that's what skills are.
