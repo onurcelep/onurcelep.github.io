@@ -28,21 +28,4 @@
  &lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
  &lt;/a&gt;
 &lt;/h2&gt;
-&lt;dl&gt;
-&lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/Linutronix/labgrid-bouncer" class="external-link" target="_blank" rel="noopener"&gt;labgrid-bouncer&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
-&lt;dd&gt;SSH gatekeeper for labgrid exporter hosts, based on acquired places.&lt;/dd&gt;
-&lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/labgrid-mcp" class="external-link" target="_blank" rel="noopener"&gt;labgrid-mcp&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
-&lt;dd&gt;MCP server for hardware-in-the-loop device control.&lt;/dd&gt;
-&lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/plasmid" class="external-link" target="_blank" rel="noopener"&gt;plasmid&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
-&lt;dd&gt;Set up AI coding agents once, for all your repositories.&lt;/dd&gt;
-&lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/picokvm-client" class="external-link" target="_blank" rel="noopener"&gt;picokvm-client&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
-&lt;dd&gt;Python client for the Luckfox PicoKVM.&lt;/dd&gt;
-&lt;/dl&gt;
-&lt;h2 id="tools"&gt;
- Tools
- &lt;a class="heading-link" href="#tools"&gt;
- &lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
- &lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
- &lt;/a&gt;
-&lt;/h2&gt;
-&lt;p&gt;&lt;strong&gt;Languages:&lt;/strong&gt; Python, Java, Groovy, C#, Bash, C&lt;/p&gt;</description></item></channel></rss>
+&lt;p&gt;My open source work is on &lt;a href="https://github.com/onurcelep" class="external-link" target="_blank" rel="noopener"&gt;GitHub&lt;/a&gt;.&lt;/p&gt;</description></item></channel></rss>
