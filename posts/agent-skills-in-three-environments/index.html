@@ -1,0 +1,132 @@
+<!doctype html><html lang=en><head><title>Loading the same agent skills in local sessions, cloud sessions and CI · Onur Celep</title><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><meta name=author content="Onur Celep"><meta name=description content="A coding agent runs on a laptop, in a hosted cloud session and in a GitHub Actions job. Each of the three loads plugins and skills in a different way. This post covers what a repository has to carry so that all three get the same skills, how a change reaches each of them, and four behaviours that no error reports."><meta name=keywords content="claude code plugins,claude code cloud sessions,claude code github action,sessionstart hook,reusable workflows,plugin marketplace pin,agent skills,ai agents multiple repositories"><meta name=twitter:card content="summary_large_image"><meta name=twitter:image content="https://onurcelep.github.io/images/social-preview.png"><meta name=twitter:title content="Loading the same agent skills in local sessions, cloud sessions and CI"><meta name=twitter:description content="A coding agent runs on a laptop, in a hosted cloud session and in a GitHub Actions job. Each of the three loads plugins and skills in a different way. This post covers what a repository has to carry so that all three get the same skills, how a change reaches each of them, and four behaviours that no error reports."><meta property="og:url" content="https://onurcelep.github.io/posts/agent-skills-in-three-environments/"><meta property="og:site_name" content="Onur Celep"><meta property="og:title" content="Loading the same agent skills in local sessions, cloud sessions and CI"><meta property="og:description" content="A coding agent runs on a laptop, in a hosted cloud session and in a GitHub Actions job. Each of the three loads plugins and skills in a different way. This post covers what a repository has to carry so that all three get the same skills, how a change reaches each of them, and four behaviours that no error reports."><meta property="og:locale" content="en_US"><meta property="og:type" content="article"><meta property="article:section" content="posts"><meta property="article:published_time" content="2026-12-16T00:00:00+00:00"><meta property="article:modified_time" content="2026-12-16T00:00:00+00:00"><meta property="article:tag" content="Ai"><meta property="article:tag" content="Ci-Cd"><meta property="article:tag" content="Platform Engineering"><meta property="article:tag" content="Github-Actions"><meta property="article:tag" content="Developer-Tooling"><meta property="og:image" content="https://onurcelep.github.io/images/social-preview.png"><link rel=canonical href=https://onurcelep.github.io/posts/agent-skills-in-three-environments/><link rel=preload href=/fonts/fa-brands-400.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/fonts/fa-regular-400.woff2 as=font type=font/woff2 crossorigin><link rel=preload href=/fonts/fa-solid-900.woff2 as=font type=font/woff2 crossorigin><link rel=stylesheet href=/css/coder.min.4b392a85107b91dbdabc528edf014a6ab1a30cd44cafcd5325c8efe796794fca.css integrity="sha256-SzkqhRB7kdvavFKO3wFKarGjDNRMr81TJcjv55Z5T8o=" crossorigin=anonymous media=screen><link rel=stylesheet href=/css/coder-dark.min.ad48f476275974885bdc03d5251e3cdbe1678c54a63ff772376b0ed2adc468dd.css integrity="sha256-rUj0didZdIhb3APVJR482+FnjFSmP/dyN2sO0q3EaN0=" crossorigin=anonymous media=screen><link rel=stylesheet href=/css/test.min.27485bef60cec300cb3ba976ea366c8d82764ee4971ad599ea1d8294a2e8e188.css integrity="sha256-J0hb72DOwwDLO6l26jZsjYJ2TuSXGtWZ6h2ClKLo4Yg=" crossorigin=anonymous media=screen><link rel=icon type=image/svg+xml href=/favicon.svg sizes=any><link rel=icon type=image/png href=/images/favicon-32x32.png sizes=32x32><link rel=icon type=image/png href=/images/favicon-16x16.png sizes=16x16><link rel=apple-touch-icon href=/images/apple-touch-icon.png><link rel=apple-touch-icon sizes=180x180 href=/images/apple-touch-icon.png><link rel=manifest href=/site.webmanifest><link rel=mask-icon href=/images/safari-pinned-tab.svg color=#5bbad5><meta name=google-site-verification content="wWOX-rw7PzNRkxfrWuu3JGuuCruPCcDUSM1nVGK55hY"><link rel=alternate type=application/rss+xml href=/posts/index.xml title="Posts on Onur Celep"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Loading the same agent skills in local sessions, cloud sessions and CI"><meta name=twitter:image:alt content="Loading the same agent skills in local sessions, cloud sessions and CI"><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"\"https://onurcelep.github.io/posts/agent-skills-in-three-environments/\""},"headline":"\"Loading the same agent skills in local sessions, cloud sessions and CI\"","description":"\"A coding agent runs on a laptop, in a hosted cloud session and in a GitHub Actions job. Each of the three loads plugins and skills in a different way. This post covers what a repository has to carry so that all three get the same skills, how a change reaches each of them, and four behaviours that no error reports.\"","image":"\"https://onurcelep.github.io/images/social-preview.png\"","datePublished":"\"2026-12-16T00:00:00Z\"","dateModified":"\"2026-12-16T00:00:00Z\"","author":{"@type":"Person","name":"\"Onur Celep\"","url":"\"https://onurcelep.github.io/\""},"publisher":{"@type":"Person","name":"\"Onur Celep\""}}</script></head><body class="preload-transitions colorscheme-auto"><div class=float-container><a id=dark-mode-toggle class=colorscheme-toggle><i class="fa-solid fa-adjust fa-fw" aria-hidden=true></i></a></div><main class=wrapper><nav class=navigation><section class=container><a class=navigation-title href=https://onurcelep.github.io/>Onur Celep
+</a><input type=checkbox id=menu-toggle>
+<label class="menu-button float-right" for=menu-toggle><i class="fa-solid fa-bars fa-fw" aria-hidden=true></i></label><ul class=navigation-list><li class=navigation-item><a class=navigation-link href=/about/>About</a></li><li class=navigation-item><a class=navigation-link href=/posts/>Blog</a></li><li class=navigation-item><a class=navigation-link href=/contact/>Contact</a></li></ul></section></nav><div class=content><section class="container post"><article><header><div class=post-title><h1 class=title><a class=title-link href=https://onurcelep.github.io/posts/agent-skills-in-three-environments/>Loading the same agent skills in local sessions, cloud sessions and CI</a></h1></div><div class=post-meta><div class=date><span class=posted-on><i class="fa-solid fa-calendar" aria-hidden=true></i>
+<time datetime=2026-12-16T00:00:00Z>December 16, 2026
+</time></span><span class=reading-time><i class="fa-solid fa-clock" aria-hidden=true></i>
+7-minute read</span></div><div class=tags><i class="fa-solid fa-tag" aria-hidden=true></i>
+<span class=tag><a href=/tags/ai/>Ai</a>
+</span><span class=separator>•</span>
+<span class=tag><a href=/tags/ci-cd/>Ci-Cd</a>
+</span><span class=separator>•</span>
+<span class=tag><a href=/tags/platform-engineering/>Platform Engineering</a>
+</span><span class=separator>•</span>
+<span class=tag><a href=/tags/github-actions/>Github-Actions</a>
+</span><span class=separator>•</span>
+<span class=tag><a href=/tags/developer-tooling/>Developer-Tooling</a></span></div></div></header><div class=post-content><p>I use coding agents in three places: a terminal session on my machine, a
+hosted cloud session, and jobs in GitHub Actions that answer issues and
+review pull requests. The agents work from skills, which are short
+instruction files for one kind of task, such as how a release is done in
+my repositories or how to diagnose a failed agent run. The skills are
+packaged as one plugin in a public repository.</p><p>I wanted all three places to load that plugin in every repository,
+without a setup step per repository or per account. This post is about
+what that took. The result is
+<a href=https://github.com/onurcelep/plasmid class=external-link target=_blank rel=noopener>plasmid</a>, but most of what follows
+applies to any plugin used with Claude Code and GitHub Actions.</p><p>An <a href=/posts/how-i-work-with-ai-agents/>earlier post</a> describes
+the setup as a whole. This one covers only how the skills get there.</p><h2 id=the-problem-no-single-file-reaches-all-three>The problem: no single file reaches all three
+<a class=heading-link href=#the-problem-no-single-file-reaches-all-three><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>A repository can name a plugin in its <code>.claude/settings.json</code>: where the
+plugin&rsquo;s marketplace lives, and that the plugin is enabled. A local
+session reads that and installs the plugin.</p><p><strong>The other two places do not act on those entries.</strong> A cloud session
+starts without the plugin. A GitHub Actions job starts from an empty
+runner and installs only what the workflow tells it to.</p><p>So each place needs its own way in, and the question for each is the
+same: who installs the plugin, and from which version.</p><table><thead><tr><th>Place</th><th>What installs the plugin</th><th>A skill change arrives</th></tr></thead><tbody><tr><td>Local session</td><td>The entries in the repository&rsquo;s settings file</td><td>When the plugin is updated on that machine</td></tr><tr><td>Cloud session</td><td>A hook in the same settings file</td><td>At the next session</td></tr><tr><td>GitHub Actions job</td><td>The workflow</td><td>At the next run</td></tr></tbody></table><h2 id=cloud-sessions-the-hook-runs-the-plugin-entries-do-not>Cloud sessions: the hook runs, the plugin entries do not
+<a class=heading-link href=#cloud-sessions-the-hook-runs-the-plugin-entries-do-not><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>A cloud session clones the repository and reads its settings file. It
+does not install the plugins that file names. <strong>It does run the hooks
+that file defines.</strong> A <code>SessionStart</code> hook is therefore enough:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl><span class=o>[</span> <span class=s2>&#34;</span><span class=nv>$CLAUDE_CODE_REMOTE</span><span class=s2>&#34;</span> <span class=o>=</span> <span class=s2>&#34;true&#34;</span> <span class=o>]</span> <span class=o>||</span> <span class=nb>exit</span> <span class=m>0</span>
+</span></span><span class=line><span class=cl><span class=o>{</span>
+</span></span><span class=line><span class=cl>  claude plugin marketplace add onurcelep/plasmid
+</span></span><span class=line><span class=cl>  claude plugin marketplace update plasmid
+</span></span><span class=line><span class=cl>  claude plugin uninstall factory@plasmid
+</span></span><span class=line><span class=cl>  claude plugin install factory@plasmid
+</span></span><span class=line><span class=cl><span class=o>}</span> &gt;/tmp/factory-cloud-plugins.log 2&gt;<span class=p>&amp;</span><span class=m>1</span>
+</span></span><span class=line><span class=cl><span class=nb>exit</span> <span class=m>0</span>
+</span></span></code></pre></div><p>The first line limits it to cloud sessions, where <code>CLAUDE_CODE_REMOTE</code> is
+set. A local session leaves the hook at once.</p><p>The last line means the hook cannot fail a session. If the marketplace is
+unreachable, the session starts without the plugin, and the log says why.</p><p>The uninstall before the install is there for a reason that the next
+section covers.</p><h2 id=why-the-hook-reinstalls>Why the hook reinstalls
+<a class=heading-link href=#why-the-hook-reinstalls><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>A cloud environment keeps state between sessions of the same repository.
+The second session finds the plugin already installed by the first one.</p><p>My first version of the hook ran <code>claude plugin update</code>. It reported
+success in every session, and the skills stayed as they were.
+<strong><code>plugin update</code> compares version numbers.</strong> A change to a skill that
+does not also raise the plugin&rsquo;s version is not an update to it. The
+marketplace copy in the environment was current, the installed plugin was
+not.</p><p>I tested this with a marker in a skill file, changed between sessions
+without touching the version. With <code>plugin update</code> the second session
+still had the first marker. With uninstall followed by install it had
+the second, and the two commands together took about three seconds.</p><p>The alternative is to raise the version on every skill change. I did not
+want that, because in this setup the version means something else: it
+tells a repository that its copied files are out of date.</p><h2 id=ci-the-plugin-and-the-workflow-should-be-the-same-commit>CI: the plugin and the workflow should be the same commit
+<a class=heading-link href=#ci-the-plugin-and-the-workflow-should-be-the-same-commit><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>In GitHub Actions the repositories do not carry the agent jobs. Each one
+has a caller of a few lines, and the job is a reusable workflow in the
+plugin&rsquo;s repository:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yaml data-lang=yaml><span class=line><span class=cl><span class=nt>jobs</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>claude-review</span><span class=p>:</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>uses</span><span class=p>:</span><span class=w> </span><span class=l>onurcelep/plasmid/.github/workflows/reusable-claude-code-review.yml@main</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>    </span><span class=nt>secrets</span><span class=p>:</span><span class=w> </span><span class=l>inherit</span><span class=w>
+</span></span></span></code></pre></div><p>A fix to the job reaches every repository at its next run, with nothing
+to merge. A repository that wants to hold back writes a tag or a commit
+in place of <code>main</code>.</p><p>The job then has to install the plugin. The action takes a list of
+marketplaces as git URLs. <strong>It does not accept a URL that names a branch,
+tag or commit</strong>, so a repository that pins its caller to last month&rsquo;s
+workflow would still get today&rsquo;s skills.</p><p>The action does accept a local path. So the reusable workflow finds out
+which commit of itself is running, checks that commit out, and passes the
+checkout as the marketplace:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-yaml data-lang=yaml><span class=line><span class=cl>- <span class=nt>name</span><span class=p>:</span><span class=w> </span><span class=l>Find the commit this workflow was called at</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>id</span><span class=p>:</span><span class=w> </span><span class=l>self</span><span class=w>
+</span></span></span><span class=line><span class=cl><span class=w>  </span><span class=nt>run</span><span class=p>:</span><span class=w> </span><span class=p>|</span><span class=sd>
+</span></span></span><span class=line><span class=cl><span class=sd>    token=$(curl -sS --fail \
+</span></span></span><span class=line><span class=cl><span class=sd>      -H &#34;Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN&#34; \
+</span></span></span><span class=line><span class=cl><span class=sd>      &#34;$ACTIONS_ID_TOKEN_REQUEST_URL&amp;audience=self-ref&#34; | jq -r .value)
+</span></span></span><span class=line><span class=cl><span class=sd>    payload=$(cut -d. -f2 &lt;&lt;&lt;&#34;$token&#34; | tr &#39;_-&#39; &#39;/+&#39;)
+</span></span></span><span class=line><span class=cl><span class=sd>    while [ $(( ${#payload} % 4 )) -ne 0 ]; do payload=&#34;$payload=&#34;; done
+</span></span></span><span class=line><span class=cl><span class=sd>    claims=$(base64 -d &lt;&lt;&lt;&#34;$payload&#34;)
+</span></span></span><span class=line><span class=cl><span class=sd>    echo &#34;repo=$(jq -r &#39;.job_workflow_ref | split(&#34;/.github/&#34;)[0]&#39; &lt;&lt;&lt;&#34;$claims&#34;)&#34; &gt;&gt;&#34;$GITHUB_OUTPUT&#34;
+</span></span></span><span class=line><span class=cl><span class=sd>    echo &#34;sha=$(jq -r &#39;.job_workflow_sha&#39; &lt;&lt;&lt;&#34;$claims&#34;)&#34; &gt;&gt;&#34;$GITHUB_OUTPUT&#34;</span><span class=w>
+</span></span></span></code></pre></div><p>A called workflow has no context variable for its own repository and
+commit. The <code>github</code> context describes the caller. The run&rsquo;s OIDC token
+does carry them, as <code>job_workflow_ref</code> and <code>job_workflow_sha</code>. The job
+needs the <code>id-token: write</code> permission to request the token, and it only
+reads the token&rsquo;s claims.</p><p>A checkout step then fetches that repository at that commit, and the
+workflow moves it out of the workspace, so the agent does not see it as
+part of the repository it is working on.</p><p><strong>One reference in the caller now pins the job and the skills together.</strong></p><h2 id=what-is-still-copied>What is still copied
+<a class=heading-link href=#what-is-still-copied><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>Three things stay in each repository as files: the settings file with the
+hook, the callers, and a marked block of shared rules in <code>CLAUDE.md</code>. They
+have to be in the repository, because that is where each place looks for
+them.</p><p>Copied files go out of date. Each repository records the version its
+copies came from. When the templates change, a workflow in the plugin&rsquo;s
+repository opens a pull request in every repository that is behind. I
+merge those.</p><p>So a change travels one of two ways. Skills and job logic are called, and
+arrive on their own. Copied files arrive as a pull request. A
+repository&rsquo;s own rules and notes are never touched.</p><h2 id=four-behaviours-that-no-error-reports>Four behaviours that no error reports
+<a class=heading-link href=#four-behaviours-that-no-error-reports><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p><strong>The plugin entries in a repository&rsquo;s settings file do nothing in a
+cloud session.</strong> The session starts and works. It just has no skills.</p><p><strong><code>plugin update</code> succeeds without updating</strong>, as described above.</p><p><strong>The action skips a run when the workflow file on the branch differs
+from the default branch.</strong> This protects against a pull request that
+rewrites the agent&rsquo;s own job. The check is green and no review was
+written. It also applies to a run started by hand from a branch, so a
+changed caller cannot be tried out before it is merged.</p><p><strong>A local session does not follow the marketplace by itself.</strong> When I
+looked, the plugin on my own machine was three versions behind the one
+the cloud sessions and the CI jobs were running.</p><p>In all four cases the way to notice is to look at what was loaded, not at
+whether the run passed. The workflow now prints the repository and commit
+it installed from, and the cloud hook keeps its log.</p><h2 id=renaming-the-repository>Renaming the repository
+<a class=heading-link href=#renaming-the-repository><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>The plugin&rsquo;s repository was renamed while I wrote this. That changed the
+marketplace name in every settings file, and it showed one more thing
+about copied files: an update that adds the new entry and keeps the old
+one leaves the same plugin enabled twice, from two marketplaces. The
+update now removes the plugin&rsquo;s entry under a name the template no longer
+uses.</p><h2 id=test-setup-and-what-is-not-covered>Test setup and what is not covered
+<a class=heading-link href=#test-setup-and-what-is-not-covered><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
+<span class=sr-only>Link to heading</span></a></h2><p>This runs in four of my own repositories, under one account. Each claim
+above comes from a session or a run that I started for it:</p><ul><li>cloud sessions on a new environment and on one with saved state, with
+the marker test for both forms of the hook;</li><li>after the rename, a review job and a responder job, each showing the
+plugin installed from the checkout at the called commit, and a cloud
+session showing it installed by the hook;</li><li>an update pull request in each of the four repositories for the copied
+files.</li></ul><p>Not covered:</p><ul><li>a cloud environment that cannot reach github.com;</li><li>a second person triggering the jobs, since I am the only user;</li><li>a repository that stays on a pinned version over several releases. The
+pin was tested for one run, not lived with;</li><li>other agents or other code hosts. This is Claude Code and GitHub only.</li></ul><p>The plugin on a local machine is still updated by hand. I have not found
+a way to do that from the repository that I would want to run on someone
+else&rsquo;s machine without asking.</p></div><footer></footer></article></section></div><footer class=footer><section class=container>©
+2026
+Onur Celep</section></footer></main><script src=/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script><script async defer data-website-id=f34eee1c-8d81-47bd-b5e1-c63d3fd71e64 src=https://cloud.umami.is/script.js></script></body></html>
