@@ -1,7 +1,7 @@
 +++
-title = "One AI setup for every repo: how I work with coding agents, and why it became a factory"
+title = "One AI setup for every repo: how I work with coding agents"
 date = 2026-07-08
-description = "The concrete setup behind my AI-assisted development: local sessions, cloud sessions, and CI agents sharing one set of committed rules and memory, and why maintaining it across repos turned into a stamped, versioned platform (plasmid)."
+description = "The concrete setup behind my AI-assisted development: local sessions, cloud sessions, and CI agents sharing one set of committed rules and memory, and how it is kept the same across repos from one shared repository (plasmid)."
 keywords = ["ai development workflow", "claude code setup", "ai coding agents", "claude github action", "ai pair programming workflow", "platform engineering ai", "llm development setup", "repo memory agents"]
 tags = ["ai", "platform-engineering", "developer-tooling", "workflow"]
 draft = false
@@ -13,7 +13,7 @@ repos' CI. All three follow the same committed rules, read the same
 committed memory, and hand everything to me as a pull request that I
 merge. This post is a tour of that setup: what each piece is for, what
 actually changed in how I work, and why keeping it consistent across
-repositories eventually forced me to build a small platform for it
+repositories led to one shared repository that all of them use
 ([plasmid](https://github.com/onurcelep/plasmid)).
 
 The reliability chapter, the day this pipeline failed silently and what
@@ -70,9 +70,11 @@ plus a smoke test that proves they work:
   review from a strong model before I look at it, checking both bugs and
   compliance with the repo's rules. It has caught real bugs in code that
   another agent wrote the same day.
-- A **smoke test**. A third workflow files a trivial issue on demand and
-  watches the full issue → branch → PR → review loop complete once. Proof
-  the pipeline actually runs, not just that its checks are green.
+- A **smoke test**. A third workflow runs the agent once a week with a
+  trivial prompt and reads the run's own record: did it take a turn, did
+  it cost anything, did it report an error. If the run did nothing, the
+  workflow opens an issue. It checks that the agent actually ran, not
+  that the check is green.
 
 A human merges everything, everywhere. That is the one rule that never
 bends, and it is enforced by branch protection rather than by trust.
@@ -98,8 +100,9 @@ carries nothing; the repo carries everything.
 
 **Process skills.** Reusable playbooks (debugging discipline, review
 checklists, release flow, incident response for the agents themselves)
-packaged as plugins that load at session start. Skills update centrally
-and reach all repos at once, no copying.
+packaged as one plugin in one repository. CI jobs and cloud sessions
+install it fresh every time, so a changed skill is there at the next run.
+A local install is updated per machine.
 
 **Model routing.** Not every task deserves the expensive model. Cheap
 models transcribe fully-specified plans, mid-tier models handle judgment
@@ -130,7 +133,7 @@ The honest version, not the demo version:
   changes is reading a diff and clicking merge. The judgment work, what
   to build, whether it's right, whether it ships, stays mine.
 
-## Why it became a factory
+## Keeping it the same across repositories
 
 All of the above is roughly ten files of configuration per repository:
 three workflows with the right permissions and model pins, settings
@@ -146,24 +149,29 @@ is the same problem shape: shared configuration that must stay
 consistent across many consumers, evolve centrally, and never destroy
 local customization. So it got the same treatment, as a public repo:
 
-- **One command stamps a repo**, new or existing. Existing content is
-  never overwritten: the CLAUDE.md standard block is marker-fenced, and
-  everything outside the markers belongs to the repo forever. Setup ends
+- **One command sets up a repo**, new or existing. Existing content is
+  never overwritten: the shared block in CLAUDE.md sits between markers,
+  and everything outside the markers belongs to the repo. Setup ends
   with a mandatory smoke test: file a trivial issue, watch the full
   issue → branch → PR → review loop complete once. A pipeline that has
   never completed one loop is not set up.
-- **Skills update everywhere at once** (they load from the plugin
-  marketplace at session start); **templates are versioned snapshots**
-  per repo, with a machine-readable version stamp.
-- **Updates propagate as PRs.** When the standard changes, a workflow
-  finds stale repos by their stamp and files each one an update task,
-  addressed to that repo's own CI agent, which prepares the PR. I keep
-  the merge button; the toil is gone.
+- **The agent jobs are called, not copied.** A repo's workflow files are
+  a few lines each: when to run, which permissions, and a reference to
+  the job in the shared repo. A fix to a job reaches every repo at its
+  next run, with nothing to merge. A repo that wants to hold back names
+  a tag in that reference.
+- **Skills come from the same place** and are installed at the start of a
+  CI run or a cloud session, from the same commit as the job.
+- **A few files are still copied:** the settings, the short workflow
+  callers and the shared block in CLAUDE.md. Each repo records the
+  version its copies came from. When the templates change, a workflow
+  finds the repos that are behind and opens an update pull request in
+  each. I merge it.
 - **The standard audits itself weekly.** A scheduled agent researches
   what changed upstream (the action's inputs, the model lineup, new
   platform capabilities) and opens one small, referenced PR when the
   templates have fallen behind. Ideas that would restructure the
-  factory never ship as code; they're filed as proposals for me to
+  setup never ship as code; they're filed as proposals for me to
   judge. The setup stays current without me watching release notes.
 - **A validation suite guards the whole thing**, and the repo dogfoods
   its own templates, so the standard can't silently drift from what it
@@ -197,10 +205,9 @@ user, and the reasoning behind every default is written down).
 
 ## Where to start
 
-Not with the factory. Start with one repo: a `CLAUDE.md` that states how
+Not with the shared repository. Start with one repo: a `CLAUDE.md` that states how
 work ships, the two agent workflows, branch protection, and the smoke
 test. Live with it for a week; let the review gate and the memory
-convention prove themselves. The factory step only makes sense when the
-second and third repo make you copy files. When that day comes, you'll
-want the platform treatment from the start:
+convention prove themselves. A shared repository only makes sense when
+the second and third repo make you copy files. When that day comes:
 [github.com/onurcelep/plasmid](https://github.com/onurcelep/plasmid).
