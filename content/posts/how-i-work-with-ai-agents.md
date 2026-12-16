@@ -1,7 +1,7 @@
 +++
 title = "One AI setup for every repo: how I work with coding agents, and why it became a factory"
 date = 2026-07-08
-description = "The concrete setup behind my AI-assisted development: local sessions, cloud sessions, and CI agents sharing one set of committed rules and memory, and why maintaining it across repos turned into a stamped, versioned platform (ai-factory)."
+description = "The concrete setup behind my AI-assisted development: local sessions, cloud sessions, and CI agents sharing one set of committed rules and memory, and why maintaining it across repos turned into a stamped, versioned platform (plasmid)."
 keywords = ["ai development workflow", "claude code setup", "ai coding agents", "claude github action", "ai pair programming workflow", "platform engineering ai", "llm development setup", "repo memory agents"]
 tags = ["ai", "platform-engineering", "developer-tooling", "workflow"]
 draft = false
@@ -14,7 +14,7 @@ committed memory, and hand everything to me as a pull request that I
 merge. This post is a tour of that setup: what each piece is for, what
 actually changed in how I work, and why keeping it consistent across
 repositories eventually forced me to build a small platform for it
-([ai-factory](https://github.com/onurcelep/ai-factory)).
+([plasmid](https://github.com/onurcelep/plasmid), formerly ai-factory).
 
 The reliability chapter, the day this pipeline failed silently and what
 that taught me, is its own post:
@@ -174,7 +174,7 @@ features (the GitHub Action, plugins, skills, CLAUDE.md). Plenty of
 public templates wire up something similar. What I wanted, and couldn't
 fork from anywhere, was the *platform* semantics: versioned, validated,
 propagated, with ownership boundaries that survive updates. That's
-[ai-factory](https://github.com/onurcelep/ai-factory): opinionated,
+[plasmid](https://github.com/onurcelep/plasmid): opinionated,
 maintained, and forkable (one script repoints it at your own GitHub
 user, and the reasoning behind every default is written down).
 
@@ -203,4 +203,4 @@ test. Live with it for a week; let the review gate and the memory
 convention prove themselves. The factory step only makes sense when the
 second and third repo make you copy files. When that day comes, you'll
 want the platform treatment from the start:
-[github.com/onurcelep/ai-factory](https://github.com/onurcelep/ai-factory).
+[github.com/onurcelep/plasmid](https://github.com/onurcelep/plasmid).

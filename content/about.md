@@ -40,8 +40,8 @@ __[labgrid-bouncer](https://github.com/Linutronix/labgrid-bouncer)__
 __[labgrid-mcp](https://github.com/onurcelep/labgrid-mcp)__
 : MCP server for hardware-in-the-loop device control.
 
-__[ai-factory](https://github.com/onurcelep/ai-factory)__
-: Agent-ready repository setup for Claude Code.
+__[plasmid](https://github.com/onurcelep/plasmid)__
+: Set up AI coding agents once, for all your repositories.
 
 __[picokvm-client](https://github.com/onurcelep/picokvm-client)__
 : Python client for the Luckfox PicoKVM.

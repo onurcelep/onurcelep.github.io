@@ -12,7 +12,7 @@ this: I open a GitHub issue describing a change and tag the agent; it reads
 the repo, makes the change on a branch, and hands me a pull request. A
 second agent reviews every PR automatically before I look at it. A human
 merges everything. The setup is stamped from a single template repo
-([ai-factory](https://github.com/onurcelep/ai-factory)) so all my projects
+([plasmid](https://github.com/onurcelep/plasmid), formerly ai-factory) so all my projects
 run the same configuration — the full tour of that setup and how it came
 to be is [its own post]({{< relref "how-i-work-with-ai-agents" >}}); this
 one is about the day it broke.
@@ -197,7 +197,7 @@ The compressed version, from one incident but I'd bet on its generality:
 None of this is AI magic. It's the same discipline platform teams have
 always applied to CI — applied to a new kind of unreliable, very
 productive worker. The setup that came out the other side is public and
-forkable: [ai-factory](https://github.com/onurcelep/ai-factory), one
+forkable: [plasmid](https://github.com/onurcelep/plasmid), one
 command to stamp a repo, one merged PR at a time after that.
 
 *Follow-up: this failure class turned out to exist one layer up too — the
