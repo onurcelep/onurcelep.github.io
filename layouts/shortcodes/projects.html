@@ -1,0 +1,34 @@
+{{- /* Lists the repositories named in params.projects, in that order, with
+       the description each has on GitHub. A failed lookup stops a production
+       build, so a page without descriptions is never deployed. */ -}}
+{{- $headers := dict "Accept" "application/vnd.github+json" -}}
+{{- with getenv "HUGO_GITHUB_TOKEN" -}}
+  {{- $headers = merge $headers (dict "Authorization" (printf "Bearer %s" .)) -}}
+{{- end -}}
+<dl>
+{{- range site.Params.projects }}
+  {{- $slug := . -}}
+  {{- $repo := dict "name" (path.Base $slug) "html_url" (printf "https://github.com/%s" $slug) -}}
+  {{- $problem := "" -}}
+  {{- with try (resources.GetRemote (printf "https://api.github.com/repos/%s" $slug) (dict "headers" $headers)) -}}
+    {{- with .Err -}}
+      {{- $problem = printf "%s" . -}}
+    {{- else with .Value -}}
+      {{- $repo = .Content | transform.Unmarshal -}}
+    {{- else -}}
+      {{- $problem = "not found" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $problem -}}
+    {{- if hugo.IsProduction -}}
+      {{- errorf "projects: lookup of %s on GitHub failed: %s" $slug . -}}
+    {{- else -}}
+      {{- warnf "projects: lookup of %s on GitHub failed, its description is left out: %s" $slug . -}}
+    {{- end -}}
+  {{- end }}
+  <dt><strong><a href="{{ $repo.html_url }}">{{ $repo.name }}</a></strong></dt>
+  {{- with $repo.description }}
+  <dd>{{ . }}</dd>
+  {{- end -}}
+{{- end }}
+</dl>
