@@ -38,6 +38,10 @@ small custom layer, all in `assets/css/test.css` + `layouts/home.html`:
 - Blog diagrams: `{{< diagram >}}` shortcode (`layouts/shortcodes/diagram.html`)
   styled by `assets/css/test.css` (theme-aware via the theme's `colorscheme`
   mechanism), loaded through `customCSS` in config.toml.
+- Project list on the about page: `{{< projects >}}` shortcode
+  (`layouts/shortcodes/projects.html`). The repositories and their order are
+  `params.projects` in config.toml; names and descriptions are read from the
+  GitHub API at build time, so a description is edited on GitHub, not here.
 - Body text: left-aligned without automatic hyphenation (overrides the
   theme's justified paragraphs), in `assets/css/test.css`.
 - Favicon: `static/favicon.svg`, wired via the theme's `faviconSVG` param.

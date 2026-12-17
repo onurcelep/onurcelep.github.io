@@ -34,7 +34,9 @@ __Software Developer in Test__
 
 ## Open Source
 
-My open source work is on [GitHub](https://github.com/onurcelep).
+{{< projects >}}
+
+More on [GitHub](https://github.com/onurcelep).
 
 ## Tools
 

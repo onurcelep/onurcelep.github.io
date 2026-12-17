@@ -46,6 +46,15 @@ customSCSS = []
 # Custom JS
 customJS = []
 
+# Repositories listed on the about page by the projects shortcode, in this
+# order. Name and description come from GitHub at build time.
+projects = [
+  "onurcelep/labgrid-mcp",
+  "Linutronix/labgrid-bouncer",
+  "onurcelep/plasmid",
+  "onurcelep/picokvm-client",
+]
+
 # If you want to use fathom(https://usefathom.com) for analytics, add this section
 # [params.fathomAnalytics]
 # siteID = "ABCDE"
@@ -159,3 +168,8 @@ path = 'github.com/UtkarshVerma/hugo-modules/svg-icon-system'
 # in one palette and break them in dark mode.
 [markup.highlight]
   noClasses = false
+
+# Remote lookups are kept forever by default. Let them expire so a local
+# preview picks up a changed repository description.
+[caches.getresource]
+  maxAge = "1h"
