@@ -28,4 +28,15 @@
  &lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
  &lt;/a&gt;
 &lt;/h2&gt;
-&lt;p&gt;My open source work is on &lt;a href="https://github.com/onurcelep" class="external-link" target="_blank" rel="noopener"&gt;GitHub&lt;/a&gt;.&lt;/p&gt;</description></item></channel></rss>
+&lt;dl&gt;
+ &lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/labgrid-mcp"&gt;labgrid-mcp&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
+ &lt;dd&gt;MCP server exposing labgrid hardware-in-the-loop device operations to LLM agents — 47 tools over coordinator gRPC &amp;#43; labgrid&amp;#39;s client-side driver stack (power/console/io/flash/mux/SSH). Standalone, coordinator-agnostic.&lt;/dd&gt;
+ &lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/Linutronix/labgrid-bouncer"&gt;labgrid-bouncer&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
+ &lt;dd&gt;A drop-in ssh gatekeeper for labgrid exporter hosts, based on acquired places&lt;/dd&gt;
+ &lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/plasmid"&gt;plasmid&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
+ &lt;dd&gt;Set up AI coding agents once, for all your repositories.&lt;/dd&gt;
+ &lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/picokvm-client"&gt;picokvm-client&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
+ &lt;dd&gt;Unofficial Python client for the Luckfox PicoKVM JSON-RPC API&lt;/dd&gt;
+&lt;/dl&gt;
+
+&lt;p&gt;More on &lt;a href="https://github.com/onurcelep" class="external-link" target="_blank" rel="noopener"&gt;GitHub&lt;/a&gt;.&lt;/p&gt;</description></item></channel></rss>
