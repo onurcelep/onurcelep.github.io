@@ -79,7 +79,7 @@ SSH where, and how do you keep that true over time?&lt;/strong&gt;&lt;/p&gt;</de
 &lt;/h2&gt;
 &lt;dl&gt;
  &lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/labgrid-mcp"&gt;labgrid-mcp&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
- &lt;dd&gt;MCP server exposing labgrid hardware-in-the-loop device operations to LLM agents — 47 tools over coordinator gRPC &amp;#43; labgrid&amp;#39;s client-side driver stack (power/console/io/flash/mux/SSH). Standalone, coordinator-agnostic.&lt;/dd&gt;
+ &lt;dd&gt;Lets AI agents drive real lab hardware through labgrid: power, console, flashing and SSH.&lt;/dd&gt;
  &lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/Linutronix/labgrid-bouncer"&gt;labgrid-bouncer&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
  &lt;dd&gt;A drop-in ssh gatekeeper for labgrid exporter hosts, based on acquired places&lt;/dd&gt;
  &lt;dt&gt;&lt;strong&gt;&lt;a href="https://github.com/onurcelep/plasmid"&gt;plasmid&lt;/a&gt;&lt;/strong&gt;&lt;/dt&gt;
